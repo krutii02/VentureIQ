@@ -117,9 +117,13 @@ STATICFILES_DIRS = []
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 # ── CORS Configuration ────────────────────────────────────────────────
-_cors_origins_env = os.environ.get('CORS_ALLOWED_ORIGINS', '')
-if _cors_origins_env:
-    CORS_ALLOWED_ORIGINS = [o.strip() for o in _cors_origins_env.split(',') if o.strip()]
+_cors_origins_list = [
+    o.strip().rstrip('/')
+    for o in os.environ.get('CORS_ALLOWED_ORIGINS', '').split(',')
+    if o.strip()
+]
+if _cors_origins_list:
+    CORS_ALLOWED_ORIGINS = _cors_origins_list
     CORS_ALLOW_ALL_ORIGINS = False
 else:
     # Local development: allow all origins
@@ -128,7 +132,7 @@ else:
 CORS_ALLOW_CREDENTIALS = True
 
 # Trust Render external HTTPS origin (and any configured CORS origins) for CSRF
-_csrf_origins = [o for o in os.environ.get('CORS_ALLOWED_ORIGINS', '').split(',') if o.strip()]
+_csrf_origins = list(_cors_origins_list)
 if _render_hostname:
     _csrf_origins.append(f'https://{_render_hostname}')
 if _csrf_origins:
