@@ -4,10 +4,9 @@ from google.oauth2 import id_token as google_id_token
 from google.auth.transport import requests as google_requests
 from google.auth.transport.urllib3 import Request as UrllibRequest
 import urllib3
-from django.core.mail import send_mail
 from django.conf import settings as django_settings
 from .ml_engine import get_engine as get_ml_engine
-from .utils import resolve_dataset_path
+from .utils import resolve_dataset_path, send_ventureiq_email
 from pathlib import Path
 from django.db import models as db_models
 from rest_framework.views import APIView
@@ -179,13 +178,11 @@ def send_welcome_email(name: str, email: str, role: str):
     )
 
     try:
-        send_mail(
+        send_ventureiq_email(
             subject=subject,
-            message=plain_message,
-            from_email=django_settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[email],
-            html_message=html_message,
-            fail_silently=False,
+            text_body=plain_message,
+            recipient_email=email,
+            html_body=html_message,
         )
         logging.info(f"Welcome email sent to {email} ({role_label})")
     except Exception as exc:
@@ -1321,15 +1318,11 @@ class SendEmailView(APIView):
         )
 
         try:
-            from_email = django_settings.EMAIL_HOST_USER or django_settings.DEFAULT_FROM_EMAIL
-            send_mail(
+            send_ventureiq_email(
                 subject=f"[VentureIQ] {subject}",
-                message=full_body,
-                from_email=from_email,
-                recipient_list=[recipient_email],
-                auth_user=django_settings.EMAIL_HOST_USER or None,
-                auth_password=django_settings.EMAIL_HOST_PASSWORD or None,
-                fail_silently=False,
+                text_body=full_body,
+                recipient_email=recipient_email,
+                reply_to=user.email or None,
             )
         except Exception as e:
             logger.exception("Failed to send email")
