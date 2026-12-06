@@ -18,7 +18,7 @@ const API_BASE = getApiBase();
 const api = axios.create({
   baseURL: API_BASE,
   headers: { 'Content-Type': 'application/json' },
-  timeout: 30000,
+  timeout: 60000,
 });
 
 // Attach JWT on protected requests only

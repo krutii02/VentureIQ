@@ -20,9 +20,14 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-local-dev-only-not-fo
 # Read DEBUG from environment — defaults to False for production safety
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
-# Allow Railway/Vercel domains plus any custom domain; fallback to '*' for local dev
+# Allow Render/Vercel domains plus any custom domain; fallback to '*' for local dev
 _allowed_hosts_env = os.environ.get('ALLOWED_HOSTS', '')
-ALLOWED_HOSTS = [h.strip() for h in _allowed_hosts_env.split(',') if h.strip()] or ['*']
+ALLOWED_HOSTS = [h.strip() for h in _allowed_hosts_env.split(',') if h.strip()]
+_render_hostname = os.environ.get('RENDER_EXTERNAL_HOSTNAME', '').strip()
+if _render_hostname and _render_hostname not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(_render_hostname)
+if not ALLOWED_HOSTS:
+    ALLOWED_HOSTS = ['*']
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -121,6 +126,13 @@ else:
     CORS_ALLOW_ALL_ORIGINS = True
 
 CORS_ALLOW_CREDENTIALS = True
+
+# Trust Render external HTTPS origin (and any configured CORS origins) for CSRF
+_csrf_origins = [o for o in os.environ.get('CORS_ALLOWED_ORIGINS', '').split(',') if o.strip()]
+if _render_hostname:
+    _csrf_origins.append(f'https://{_render_hostname}')
+if _csrf_origins:
+    CSRF_TRUSTED_ORIGINS = list(dict.fromkeys(_csrf_origins))
 
 # REST Framework Configuration
 REST_FRAMEWORK = {

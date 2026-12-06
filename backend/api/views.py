@@ -7,6 +7,7 @@ import urllib3
 from django.core.mail import send_mail
 from django.conf import settings as django_settings
 from .ml_engine import get_engine as get_ml_engine
+from .utils import resolve_dataset_path
 from pathlib import Path
 from django.db import models as db_models
 from rest_framework.views import APIView
@@ -1554,7 +1555,7 @@ class AIGeneratorView(APIView):
 
 # ── INVESTOR CSV VIEW ────────────────────────────────────────────────
 
-CSV_PATH = Path(__file__).resolve().parent.parent.parent / 'investors.csv'
+CSV_PATH = resolve_dataset_path('investors.csv')
 
 def _parse_json_field(val):
     """Safely parse a JSON-array string from the CSV."""

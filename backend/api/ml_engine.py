@@ -27,10 +27,12 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.pipeline import Pipeline
 
+from .utils import resolve_dataset_path
+
 logger = logging.getLogger(__name__)
 
 # ── Path to the CSV ──────────────────────────────────────────────────
-CSV_PATH = Path(__file__).resolve().parent.parent.parent / "VentureIQ_cleaned_csv.csv"
+CSV_PATH = resolve_dataset_path("VentureIQ_cleaned_csv.csv")
 
 # ── Ordered stages for ordinal encoding ──────────────────────────────
 STAGE_ORDER = ["Bootstrap", "Pre-Seed", "Seed", "Series A", "Series B", "Series C", "Late Stage"]

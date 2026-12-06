@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from django.core.management.base import BaseCommand
 from api.models import Investor, UserProfile
+from api.utils import resolve_dataset_path
 
 def _parse_json_field(val):
     if not val:
@@ -20,7 +21,7 @@ class Command(BaseCommand):
     help = 'Seeds investors into SQLite database from UserProfiles and investors.csv'
 
     def handle(self, *args, **options):
-        csv_path = Path(__file__).resolve().parent.parent.parent.parent.parent / 'investors.csv'
+        csv_path = resolve_dataset_path('investors.csv')
 
         self.stdout.write("Clearing existing Investor records...")
         Investor.objects.all().delete()

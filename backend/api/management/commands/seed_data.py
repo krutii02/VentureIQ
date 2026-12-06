@@ -4,6 +4,7 @@ from pathlib import Path
 from django.core.management.base import BaseCommand
 from django.contrib.auth.models import User
 from api.models import Startup, UserProfile
+from api.utils import resolve_dataset_path
 
 class Command(BaseCommand):
     help = 'Seeds initial users and startups into SQLite database'
@@ -50,7 +51,7 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS("Demo users created/updated successfully!"))
 
         # 2. Seed Startups from CSV if available, or default startups if CSV not found
-        csv_path = Path(__file__).resolve().parent.parent.parent.parent.parent / 'VentureIQ_cleaned_csv.csv'
+        csv_path = resolve_dataset_path('VentureIQ_cleaned_csv.csv')
         if csv_path.exists():
             self.stdout.write(f"Loading startups from {csv_path}...")
             created_count = 0

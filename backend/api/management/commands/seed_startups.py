@@ -3,13 +3,13 @@ import csv
 from pathlib import Path
 from django.core.management.base import BaseCommand
 from api.models import Startup
+from api.utils import resolve_dataset_path
 
 class Command(BaseCommand):
-    help = 'Seeds startups into SQLite database from VentureIQ_cleaned_csv.csv'
+    help = 'Seeds startups into database from VentureIQ_cleaned_csv.csv'
 
     def handle(self, *args, **options):
-        # CSV path relative to workspace root
-        csv_path = Path(__file__).resolve().parent.parent.parent.parent.parent / 'VentureIQ_cleaned_csv.csv'
+        csv_path = resolve_dataset_path('VentureIQ_cleaned_csv.csv')
         if not csv_path.exists():
             self.stderr.write(f"CSV file not found at {csv_path}")
             return

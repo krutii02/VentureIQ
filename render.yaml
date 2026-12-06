@@ -1,0 +1,32 @@
+databases:
+  - name: ventureiq-db
+    databaseName: ventureiq
+    user: ventureiq
+    plan: free
+
+services:
+  - type: web
+    name: ventureiq-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: bash build.sh
+    startCommand: gunicorn backend.wsgi:application --workers 1 --threads 2 --timeout 120
+    healthCheckPath: /api/platform-stats/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ventureiq-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
