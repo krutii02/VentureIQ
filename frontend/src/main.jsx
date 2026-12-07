@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
+import { Analytics } from '@vercel/analytics/react';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { StartupProvider } from './context/StartupContext';
@@ -17,6 +18,7 @@ createRoot(document.getElementById('root')).render(
           <StartupProvider>
           <NotificationProvider>
             <App />
+            <Analytics />
             <Toaster
               position="top-right"
               toastOptions={{
