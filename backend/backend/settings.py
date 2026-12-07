@@ -138,6 +138,12 @@ if _render_hostname:
 if _csrf_origins:
     CSRF_TRUSTED_ORIGINS = list(dict.fromkeys(_csrf_origins))
 
+FRONTEND_URL = (
+    os.environ.get('FRONTEND_URL', '').strip().rstrip('/')
+    or (_cors_origins_list[0] if _cors_origins_list else '')
+    or 'http://localhost:5173'
+)
+
 # REST Framework Configuration
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (

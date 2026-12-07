@@ -37,6 +37,9 @@ def send_welcome_email(name: str, email: str, role: str):
         if role == 'FOUNDER'
         else 'discover high-potential startups, manage your watchlist, and connect with founders'
     )
+    frontend_url = getattr(django_settings, 'FRONTEND_URL', 'http://localhost:5173').rstrip('/')
+    dashboard_path = '/founder/dashboard' if role == 'FOUNDER' else '/investor/dashboard'
+    dashboard_url = f'{frontend_url}{dashboard_path}'
 
     subject = f'Welcome to VentureIQ, {name}! 🚀'
 
@@ -109,7 +112,7 @@ def send_welcome_email(name: str, email: str, role: str):
 
               <!-- CTA Button -->
               <div style="text-align:center;margin-bottom:40px;">
-                <a href="http://localhost:5173"
+                <a href="{dashboard_url}"
                    style="display:inline-block;background:linear-gradient(135deg,#7C3AED,#0EA5E9);
                           color:#ffffff;text-decoration:none;font-size:16px;font-weight:700;
                           padding:16px 48px;border-radius:12px;
@@ -173,7 +176,7 @@ def send_welcome_email(name: str, email: str, role: str):
         f"Your {role_label} account has been created successfully.\n"
         f"Email: {email}\n\n"
         f"You can now {role_desc}.\n\n"
-        "Visit VentureIQ to get started.\n\n"
+        f"Go to Dashboard: {dashboard_url}\n\n"
         "– The VentureIQ Team"
     )
 
